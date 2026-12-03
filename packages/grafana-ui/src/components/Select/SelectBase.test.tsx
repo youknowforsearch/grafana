@@ -28,6 +28,26 @@ describe('SelectBase', () => {
     },
   ];
 
+  it.each([false, true])('reopens a virtualized instance list at the current host (multi=%s)', async (isMulti) => {
+    const hosts = Array.from({ length: 100 }, (_, i) => ({ label: `host-${i}`, value: i }));
+    render(
+      <SelectBase
+        virtualized
+        isMulti={isMulti}
+        options={hosts}
+        value={isMulti ? [80] : hosts[80]}
+        hideSelectedOptions={false}
+        onChange={onChangeHandler}
+      />
+    );
+    const input = screen.getByRole('combobox');
+    await userEvent.click(input);
+    await userEvent.keyboard('{Escape}');
+    await userEvent.click(input);
+    expect(screen.getByText('host-79')).toBeVisible();
+    expect(screen.queryByText('host-0')).not.toBeInTheDocument();
+  });
+
   it('renders without error', () => {
     expect(() => render(<SelectBase onChange={onChangeHandler} />)).not.toThrow();
   });
